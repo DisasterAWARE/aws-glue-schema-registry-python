@@ -20,8 +20,7 @@ class AvroSchema(Schema):
             itself
     """
 
-    def __init__(self, definition: Union[str, dict],
-                 return_record_name: bool = False):
+    def __init__(self, definition: Union[str, dict], return_record_name: bool = False):
         if isinstance(definition, str):
             self._dict = json.loads(definition)
         else:
@@ -33,31 +32,33 @@ class AvroSchema(Schema):
         return hash(str(self))
 
     def __eq__(self, other):
-        return isinstance(other, AvroSchema) and \
-            self._parsed == other._parsed and \
-            self.return_record_name == other.return_record_name
+        return (
+            isinstance(other, AvroSchema)
+            and self._parsed == other._parsed
+            and self.return_record_name == other.return_record_name
+        )
 
     def __str__(self):
         return json.dumps(self._dict)
 
     def __repr__(self):
-        return '<AvroSchema %s>' % self._dict
+        return "<AvroSchema %s>" % self._dict
 
     @property
     def data_format(self) -> DataFormat:
-        return 'AVRO'
+        return "AVRO"
 
     @property
     def fqn(self) -> str:
         # https://github.com/fastavro/fastavro/issues/415
-        return self._parsed.get('name', self._parsed['type'])
+        if isinstance(self._parsed, dict):
+            return self._parsed.get("name", self._parsed["type"])  # type: ignore
+        return fastavro.schema.fullname(self._parsed)
 
     def read(self, bytes_: bytes):
         b = BytesIO(bytes_)
         value = fastavro.schemaless_reader(
-            b,
-            self._parsed,
-            return_record_name=self.return_record_name
+            b, self._parsed, return_record_name=self.return_record_name
         )
         b.close()
         return value

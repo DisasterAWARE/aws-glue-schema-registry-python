@@ -147,6 +147,8 @@ Lint the code with:
 flake8
 ```
 
+`black` is used as a formatter for this project.
+
 Run the type checker with:
 
 ```
@@ -202,7 +204,7 @@ Note that Tox requires the tested python versions to be installed. One convenien
 Assuming pypi permissions:
 
 ```
-python -m build
+pyproject-build
 twine upload -r testpypi dist/*
 twine upload dist/*
 ```

@@ -26,7 +26,7 @@ from io import BytesIO
 from uuid import UUID
 import zlib
 
-VERSION_BYTE = b'\x03'
+VERSION_BYTE = b"\x03"
 """Expected value of the magic version byte.
 
 If the leading byte of the encoded data has a different value,
@@ -40,10 +40,10 @@ that signifies one of the following:
     4. The data was written by a schema-less producer
 """
 
-COMPRESSION_ENABLED_BYTE = b'\x05'
+COMPRESSION_ENABLED_BYTE = b"\x05"
 """Compression byte when using ZLIB compression."""
 
-COMPRESSION_DISABLED_BYTE = b'\x00'
+COMPRESSION_DISABLED_BYTE = b"\x00"
 """Compression byte when compression is disabled."""
 
 SCHEMA_VERSION_ID_SIZE = 16
@@ -58,9 +58,7 @@ class UnknownEncodingException(CodecException):
     """Raised when decoding data with an unknown encoding."""
 
 
-def encode(data: bytes,
-           schema_version_id: UUID,
-           compression=None) -> bytes:
+def encode(data: bytes, schema_version_id: UUID, compression=None) -> bytes:
     """Encode data and schema information into bytes.
 
     Arguments:
@@ -111,16 +109,12 @@ def decode(bytes_: bytes) -> tuple[bytes, UUID]:
     b = BytesIO(bytes_)
     version = b.read(1)
     if version != VERSION_BYTE:
-        raise UnknownEncodingException(
-            r"leading byte {version!r} not recognized"
-        )
+        raise UnknownEncodingException(r"leading byte {version!r} not recognized")
     compression = b.read(1)
     schema_version = UUID(bytes=b.read(SCHEMA_VERSION_ID_SIZE))
     data = b.read()
     if compression == COMPRESSION_ENABLED_BYTE:
         data = zlib.decompress(data)
     elif compression != COMPRESSION_DISABLED_BYTE:
-        raise CodecException(
-            f'compression byte {compression!r} not recognized'
-        )
+        raise CodecException(f"compression byte {compression!r} not recognized")
     return data, schema_version

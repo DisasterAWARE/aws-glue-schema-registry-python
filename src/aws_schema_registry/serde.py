@@ -10,9 +10,7 @@ from aws_schema_registry.jsonschema import JsonSchema
 from aws_schema_registry.client import SchemaRegistryClient
 from aws_schema_registry.codec import decode, encode, UnknownEncodingException
 from aws_schema_registry.exception import SchemaRegistryException
-from aws_schema_registry.naming import (
-    SchemaNamingStrategy, topic_name_strategy
-)
+from aws_schema_registry.naming import SchemaNamingStrategy, topic_name_strategy
 from aws_schema_registry.schema import CompatibilityMode, Schema, SchemaVersion
 
 LOG = logging.getLogger(__name__)
@@ -24,6 +22,7 @@ class DataAndSchema(NamedTuple):
     Can be used to wrap the data and schema together before calling the
     producer's producing methods.
     """
+
     data: Any
     schema: Schema
 
@@ -50,8 +49,8 @@ class KafkaSerializer:
         self,
         client: SchemaRegistryClient,
         is_key: bool = False,
-        compatibility_mode: CompatibilityMode = 'BACKWARD',
-        schema_naming_strategy: SchemaNamingStrategy = topic_name_strategy
+        compatibility_mode: CompatibilityMode = "BACKWARD",
+        schema_naming_strategy: SchemaNamingStrategy = topic_name_strategy,
     ):
         self.client = client
         self.is_key = is_key
@@ -62,8 +61,10 @@ class KafkaSerializer:
         if data_and_schema is None:
             return None
         if not isinstance(data_and_schema, tuple):
-            raise TypeError('KafkaSerializer can only serialize',
-                            f' {tuple}, got {type(data_and_schema)}')
+            raise TypeError(
+                "KafkaSerializer can only serialize",
+                f" {tuple}, got {type(data_and_schema)}",
+            )
         data, schema = data_and_schema
         schema_version = self._get_schema_version(topic, schema)
         serialized = schema.write(data)
@@ -72,12 +73,12 @@ class KafkaSerializer:
     @functools.lru_cache(maxsize=None)
     def _get_schema_version(self, topic: str, schema: Schema) -> SchemaVersion:
         schema_name = self.schema_naming_strategy(topic, self.is_key, schema)
-        LOG.info('Fetching schema %s...', schema_name)
+        LOG.info("Fetching schema %s...", schema_name)
         return self.client.get_or_register_schema_version(
             definition=str(schema),
             schema_name=schema_name,
             data_format=schema.data_format,
-            compatibility_mode=self.compatibility_mode
+            compatibility_mode=self.compatibility_mode,
         )
 
 
@@ -102,7 +103,7 @@ class KafkaDeserializer:
         self,
         client: SchemaRegistryClient,
         return_record_name: bool = False,
-        secondary_deserializer=None
+        secondary_deserializer=None,
     ):
         self.client = client
         self.return_record_name = return_record_name
@@ -120,8 +121,8 @@ class KafkaDeserializer:
                 return self.secondary_deserializer.deserialize(topic, bytes_)
             else:
                 raise SchemaRegistryException(
-                    'no secondary deserializer provided to handle'
-                    ' unrecognized data encoding'
+                    "no secondary deserializer provided to handle"
+                    " unrecognized data encoding"
                 ) from e
         writer_schema_version = self._get_schema_version(schema_version_id)
         writer_schema = self._schema_for_version(writer_schema_version)
@@ -129,12 +130,12 @@ class KafkaDeserializer:
 
     @functools.lru_cache(maxsize=None)
     def _get_schema_version(self, version_id: UUID):
-        LOG.info('Fetching schema version %s...', version_id)
+        LOG.info("Fetching schema version %s...", version_id)
         return self.client.get_schema_version(version_id)
 
     @functools.lru_cache(maxsize=None)
     def _schema_for_version(self, version: SchemaVersion) -> Schema:
-        if version.data_format == 'AVRO':
+        if version.data_format == "AVRO":
             return AvroSchema(version.definition)
-        elif version.data_format == 'JSON':
+        elif version.data_format == "JSON":
             return JsonSchema(version.definition)
