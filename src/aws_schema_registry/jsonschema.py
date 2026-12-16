@@ -27,18 +27,17 @@ class JsonSchema(Schema):
         return hash(str(self))
 
     def __eq__(self, other):
-        return isinstance(other, JsonSchema) and \
-               self._dict == other._dict
+        return isinstance(other, JsonSchema) and self._dict == other._dict
 
     def __str__(self):
         return orjson.dumps(self._dict).decode()
 
     def __repr__(self):
-        return '<JsonSchema %s>' % self._dict
+        return "<JsonSchema %s>" % self._dict
 
     @property
     def data_format(self) -> DataFormat:
-        return 'JSON'
+        return "JSON"
 
     @property
     def fqn(self) -> str:

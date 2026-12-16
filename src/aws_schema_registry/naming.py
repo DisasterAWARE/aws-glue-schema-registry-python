@@ -39,6 +39,7 @@ class SchemaNamingStrategy(Protocol):
     Returns:
         str: the schema name to use
     """
+
     def __call__(self, topic: str, is_key: bool, schema: Schema) -> str: ...
 
 
@@ -64,12 +65,11 @@ def record_name_strategy(topic: str, is_key: bool, schema: Schema) -> str:
     return schema.fqn
 
 
-def topic_record_name_strategy(topic: str, is_key: bool,
-                               schema: Schema) -> str:
+def topic_record_name_strategy(topic: str, is_key: bool, schema: Schema) -> str:
     """Combines the topic and record name to form the schema name.
 
     Allows a topic to contain records with multiple incompatible schemas.
     Additionally allows different topics to use the same record name for
     incompatible schemas.
     """
-    return f'{topic}-{schema.fqn}'
+    return f"{topic}-{schema.fqn}"

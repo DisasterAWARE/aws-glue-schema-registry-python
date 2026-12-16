@@ -11,10 +11,18 @@ if sys.version_info[1] < 8:  # for py37
 else:
     from typing import Literal
 
-DataFormat = Literal['AVRO', 'JSON']
+DataFormat = Literal["AVRO", "JSON"]
 
-CompatibilityMode = Literal['NONE', 'DISABLED', 'BACKWARD', 'BACKWARD_ALL',
-                            'FORWARD', 'FORWARD_ALL', 'FULL', 'FULL_ALL']
+CompatibilityMode = Literal[
+    "NONE",
+    "DISABLED",
+    "BACKWARD",
+    "BACKWARD_ALL",
+    "FORWARD",
+    "FORWARD_ALL",
+    "FULL",
+    "FULL_ALL",
+]
 """Controls the checks performed on new schema versions.
 
 Values:
@@ -30,8 +38,8 @@ Values:
     FULL_ALL: combination of 'BACKWARD_ALL' and 'FORWARD_ALL'
 """
 
-SchemaStatus = Literal['AVAILABLE', 'PENDING', 'DELETING']
-SchemaVersionStatus = Literal['AVAILABLE', 'PENDING', 'FAILURE', 'DELETING']
+SchemaStatus = Literal["AVAILABLE", "PENDING", "DELETING"]
+SchemaVersionStatus = Literal["AVAILABLE", "PENDING", "FAILURE", "DELETING"]
 
 
 class Schema(ABC, Hashable):
@@ -65,6 +73,7 @@ class ValidationError(Exception):
     The error need not contain *every* validation error, just the first that
     classifies the data as invalid.
     """
+
     pass
 
 
